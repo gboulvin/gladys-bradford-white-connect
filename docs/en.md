@@ -1,6 +1,6 @@
 # Bradford White Connect
 
-Chauffe-eau Bradford White
+Monitor and control your Bradford White water heaters (Bradford White Connect app, cloud) from Gladys.
 
 ## Installation
 
@@ -10,11 +10,23 @@ Chauffe-eau Bradford White
 
 ## Configuration
 
-Open the **Configuration** tab of the integration and fill in the requested fields. Each field is explained on the screen. Save: the integration connects and shows its status.
+Open the **Configuration** tab and fill in:
+
+- **E-mail** and **Password**: the account you use in the Bradford White Connect mobile app (cloud access, no local connection).
+- **Refresh interval**: how often the cloud is read, in seconds (60 to 3600, 300 by default).
+- Save, then use **Test the account** to check the login. Wrong credentials show "Login refused" in the connection status.
 
 ## Usage
 
-The devices found by the integration show up in Gladys. You can add them to your dashboards and use them in your scenes.
+Each water heater of the account appears in the Discovery tab: add it to get its features: **mode**, **target temperature** (°F, within the limits of the unit), **tank temperature** and **heating** (read-only). Gladys heating modes map to the appliance as: Auto = Hybrid, Eco = Heat pump, Boost = High demand (Hybrid+, not on every model), Manual = Electric, Away = Vacation. Off and Program are not supported.
+
+## Scenes and dashboards
+
+**Triggers**: _Heating mode changed_ (filter by heater and new mode) and _Water heater fault_ (error or overheat, with the tank temperature).
+
+**Actions**: _Set the heating mode_, _Set the target temperature_ (°F) and _Refresh the water heaters_.
+
+**Widget** _Water heaters_: live tank temperature, mode, connection and alerts for each heater, with a refresh button.
 
 ## Help
 

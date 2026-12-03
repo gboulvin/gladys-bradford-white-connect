@@ -12,6 +12,17 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Bradford White Connect integration, created from the Gladys JavaScript template.
+- Bradford White Connect water heaters, read from the Bradford White cloud (Ayla Networks) with the account e-mail and password: mode, target temperature, tank temperature and heating state, with commands for the mode and the target temperature.
+- Scene triggers _Heating mode changed_ and _Water heater fault_, scene actions _Set the heating mode_, _Set the target temperature_ and _Refresh the water heaters_, and the _Water heaters_ dashboard widget.
+- Real descriptions and texts in English, French, German and Spanish, and user documentation in the four languages.
+- Cover image drawn for the integration.
+
+### Changed
+
+- `@gladysassistant/integration-sdk` checked at its latest version (0.16.1, already in use).
+
+### Removed
+
+- The demo devices, the Open-Meteo example and their manifest entries, tests and documentation from the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-bradford-white-connect/commits/main

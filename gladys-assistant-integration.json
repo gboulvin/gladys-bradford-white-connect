@@ -3,79 +3,93 @@
   "type": "device",
   "name": "Bradford White Connect",
   "description": {
-    "en": "Chauffe-eau Bradford White",
-    "fr": "Intégration Bradford White Connect pour Gladys Assistant.",
-    "de": "Bradford White Connect-Integration für Gladys Assistant.",
-    "es": "Integración de Bradford White Connect para Gladys Assistant."
+    "en": "Monitor and control your Bradford White water heaters through the Connect cloud.",
+    "fr": "Surveillez et pilotez vos chauffe-eau Bradford White via le cloud Connect.",
+    "de": "Überwachen und steuern Sie Ihre Bradford White Warmwasserbereiter über die Connect-Cloud.",
+    "es": "Supervise y controle sus calentadores Bradford White mediante la nube Connect."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-bradford-white-connect:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-bradford-white-connect/main/cover.png",
   "categories": ["climate"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Sign in with the account you use in the Bradford White Connect mobile app. The integration reads your water heaters from the Bradford White cloud.",
+        "fr": "Connectez-vous avec le compte de l'application mobile Bradford White Connect. L'intégration lit vos chauffe-eau depuis le cloud Bradford White.",
+        "de": "Melden Sie sich mit dem Konto der mobilen App Bradford White Connect an. Die Integration liest Ihre Warmwasserbereiter aus der Bradford White Cloud.",
+        "es": "Inicie sesión con la cuenta de la aplicación móvil Bradford White Connect. La integración lee sus calentadores desde la nube de Bradford White."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.bradfordwhite.com/",
+          "label": {
+            "en": "Bradford White",
+            "fr": "Bradford White",
+            "de": "Bradford White",
+            "es": "Bradford White"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "email",
+      "type": "string",
+      "label": {
+        "en": "E-mail",
+        "fr": "E-mail",
+        "de": "E-Mail",
+        "es": "Correo electrónico"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "E-mail address of your Bradford White Connect account.",
+        "fr": "Adresse e-mail de votre compte Bradford White Connect.",
+        "de": "E-Mail-Adresse Ihres Bradford White Connect Kontos.",
+        "es": "Correo electrónico de su cuenta Bradford White Connect."
+      },
+      "placeholder": {
+        "en": "you@example.com",
+        "fr": "vous@exemple.fr",
+        "de": "sie@beispiel.de",
+        "es": "usted@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the cloud is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture du cloud, en secondes (une minute minimum).",
+        "de": "Wie oft die Cloud gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Con qué frecuencia se lee la nube, en segundos (mínimo un minuto)."
       },
       "required": false,
       "default": 300,
@@ -85,95 +99,398 @@
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the account",
+        "fr": "Tester le compte",
+        "de": "Konto testen",
+        "es": "Probar la cuenta"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "heat_mode_changed",
+      "label": {
+        "en": "Heating mode changed",
+        "fr": "Mode de chauffe modifié",
+        "de": "Heizmodus geändert",
+        "es": "Modo de calentamiento cambiado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A water heater switched to another heating mode.",
+        "fr": "Un chauffe-eau est passé dans un autre mode de chauffe.",
+        "de": "Ein Warmwasserbereiter wechselte in einen anderen Heizmodus.",
+        "es": "Un calentador cambió a otro modo de calentamiento."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Water heater",
+            "fr": "Chauffe-eau",
+            "de": "Warmwasserbereiter",
+            "es": "Calentador"
+          }
         },
         {
-          "key": "target",
+          "key": "mode",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New mode",
+            "fr": "Nouveau mode",
+            "de": "Neuer Modus",
+            "es": "Nuevo modo"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "hybrid",
+              "label": {
+                "en": "Hybrid",
+                "fr": "Hybride",
+                "de": "Hybrid",
+                "es": "Híbrido"
+              }
+            },
+            {
+              "value": "hybrid_plus",
+              "label": {
+                "en": "High demand",
+                "fr": "Forte demande",
+                "de": "Hoher Bedarf",
+                "es": "Alta demanda"
+              }
+            },
+            {
+              "value": "heat_pump",
+              "label": {
+                "en": "Heat pump",
+                "fr": "Pompe à chaleur",
+                "de": "Wärmepumpe",
+                "es": "Bomba de calor"
+              }
+            },
+            {
+              "value": "electric",
+              "label": {
+                "en": "Electric",
+                "fr": "Électrique",
+                "de": "Elektrisch",
+                "es": "Eléctrico"
+              }
+            },
+            {
+              "value": "vacation",
+              "label": {
+                "en": "Vacation",
+                "fr": "Vacances",
+                "de": "Urlaub",
+                "es": "Vacaciones"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "mode",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New mode",
+            "fr": "Nouveau mode",
+            "de": "Neuer Modus",
+            "es": "Nuevo modo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "heater_error",
+      "label": {
+        "en": "Water heater fault",
+        "fr": "Défaut du chauffe-eau",
+        "de": "Störung des Warmwasserbereiters",
+        "es": "Avería del calentador"
+      },
+      "description": {
+        "en": "A water heater reported an error or a water overheat.",
+        "fr": "Un chauffe-eau a signalé une erreur ou une surchauffe de l’eau.",
+        "de": "Ein Warmwasserbereiter meldete einen Fehler oder eine Wasserüberhitzung.",
+        "es": "Un calentador informó de un error o de un sobrecalentamiento del agua."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Water heater",
+            "fr": "Chauffe-eau",
+            "de": "Warmwasserbereiter",
+            "es": "Calentador"
+          }
+        },
+        {
+          "key": "kind",
+          "type": "multi_select",
+          "label": {
+            "en": "Kind of fault",
+            "fr": "Type de défaut",
+            "de": "Art der Störung",
+            "es": "Tipo de avería"
+          },
+          "options": [
+            {
+              "value": "error",
+              "label": {
+                "en": "Error",
+                "fr": "Erreur",
+                "de": "Fehler",
+                "es": "Error"
+              }
+            },
+            {
+              "value": "overheat",
+              "label": {
+                "en": "Overheat",
+                "fr": "Surchauffe",
+                "de": "Überhitzung",
+                "es": "Sobrecalentamiento"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "kind",
+          "type": "string",
+          "label": {
+            "en": "Kind of fault",
+            "fr": "Type de défaut",
+            "de": "Art der Störung",
+            "es": "Tipo de avería"
+          }
+        },
+        {
+          "key": "tank_temperature",
+          "type": "number",
+          "label": {
+            "en": "Tank temperature (°F)",
+            "fr": "Température du ballon (°F)",
+            "de": "Tanktemperatur (°F)",
+            "es": "Temperatura del depósito (°F)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "set_heat_mode",
+      "label": {
+        "en": "Set the heating mode",
+        "fr": "Régler le mode de chauffe",
+        "de": "Heizmodus einstellen",
+        "es": "Ajustar el modo de calentamiento"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Switch a water heater to the chosen heating mode.",
+        "fr": "Passe un chauffe-eau dans le mode de chauffe choisi.",
+        "de": "Schaltet einen Warmwasserbereiter in den gewählten Heizmodus.",
+        "es": "Cambia un calentador al modo de calentamiento elegido."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Water heater",
+            "fr": "Chauffe-eau",
+            "de": "Warmwasserbereiter",
+            "es": "Calentador"
+          },
           "required": true
+        },
+        {
+          "key": "mode",
+          "type": "select",
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "hybrid",
+              "label": {
+                "en": "Hybrid",
+                "fr": "Hybride",
+                "de": "Hybrid",
+                "es": "Híbrido"
+              }
+            },
+            {
+              "value": "hybrid_plus",
+              "label": {
+                "en": "High demand",
+                "fr": "Forte demande",
+                "de": "Hoher Bedarf",
+                "es": "Alta demanda"
+              }
+            },
+            {
+              "value": "heat_pump",
+              "label": {
+                "en": "Heat pump",
+                "fr": "Pompe à chaleur",
+                "de": "Wärmepumpe",
+                "es": "Bomba de calor"
+              }
+            },
+            {
+              "value": "electric",
+              "label": {
+                "en": "Electric",
+                "fr": "Électrique",
+                "de": "Elektrisch",
+                "es": "Eléctrico"
+              }
+            },
+            {
+              "value": "vacation",
+              "label": {
+                "en": "Vacation",
+                "fr": "Vacances",
+                "de": "Urlaub",
+                "es": "Vacaciones"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "mode",
+          "type": "string",
+          "label": {
+            "en": "Mode set",
+            "fr": "Mode appliqué",
+            "de": "Eingestellter Modus",
+            "es": "Modo aplicado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_target_temperature",
+      "label": {
+        "en": "Set the target temperature",
+        "fr": "Régler la température cible",
+        "de": "Zieltemperatur einstellen",
+        "es": "Ajustar la temperatura objetivo"
+      },
+      "description": {
+        "en": "Set the hot water temperature a water heater aims for.",
+        "fr": "Règle la température de l'eau chaude visée par un chauffe-eau.",
+        "de": "Stellt die Warmwassertemperatur ein, die ein Warmwasserbereiter anstrebt.",
+        "es": "Ajusta la temperatura del agua caliente que busca un calentador."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Water heater",
+            "fr": "Chauffe-eau",
+            "de": "Warmwasserbereiter",
+            "es": "Calentador"
+          },
+          "required": true
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Temperature (°F)",
+            "fr": "Température (°F)",
+            "de": "Temperatur (°F)",
+            "es": "Temperatura (°F)"
+          },
+          "required": true,
+          "default": 120,
+          "min": 60,
+          "max": 160
+        }
+      ],
+      "outputs": [
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Target set (°F)",
+            "fr": "Cible appliquée (°F)",
+            "de": "Eingestelltes Ziel (°F)",
+            "es": "Objetivo aplicado (°F)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh",
+      "label": {
+        "en": "Refresh the water heaters",
+        "fr": "Rafraîchir les chauffe-eau",
+        "de": "Warmwasserbereiter aktualisieren",
+        "es": "Actualizar los calentadores"
+      },
+      "description": {
+        "en": "Read the Bradford White cloud now instead of waiting.",
+        "fr": "Lit le cloud Bradford White maintenant sans attendre.",
+        "de": "Liest die Bradford White Cloud sofort, ohne zu warten.",
+        "es": "Lee la nube de Bradford White ahora sin esperar."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "heaters",
+          "type": "number",
+          "label": {
+            "en": "Water heaters read",
+            "fr": "Chauffe-eau lus",
+            "de": "Gelesene Warmwasserbereiter",
+            "es": "Calentadores leídos"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "water_heaters",
+      "label": {
+        "en": "Water heaters",
+        "fr": "Chauffe-eau",
+        "de": "Warmwasserbereiter",
+        "es": "Calentadores"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Tank temperature, heating mode and connection of your water heaters.",
+        "fr": "Température du ballon, mode de chauffe et connexion de vos chauffe-eau.",
+        "de": "Tanktemperatur, Heizmodus und Verbindung Ihrer Warmwasserbereiter.",
+        "es": "Temperatura del depósito, modo de calentamiento y conexión de sus calentadores."
+      },
+      "icon": "thermometer",
+      "action_timeout_seconds": 30
     }
   ]
 }
