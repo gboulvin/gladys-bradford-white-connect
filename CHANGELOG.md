@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-03
+
 ### Added
 
 - Bradford White Connect water heaters, read from the Bradford White cloud (Ayla Networks) with the account e-mail and password: mode, target temperature, tank temperature and heating state, with commands for the mode and the target temperature.
@@ -25,4 +27,5 @@ the notes of the version's GitHub Release.
 
 - The demo devices, the Open-Meteo example and their manifest entries, tests and documentation from the template.
 
-[Unreleased]: https://github.com/gboulvin/gladys-bradford-white-connect/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-bradford-white-connect/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-bradford-white-connect/releases/tag/v1.1.0
