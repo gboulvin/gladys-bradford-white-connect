@@ -1,12 +1,10 @@
 # Bradford White Connect
 
-Chauffe-eau Bradford White
+Monitor and control Bradford White water heaters (Bradford White Connect cloud) from Gladys.
 
-_Intégration Bradford White Connect pour Gladys Assistant._
+_Surveillez et pilotez vos chauffe-eau Bradford White depuis Gladys._
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
-
-> Status: in development. Follow the progress in the [issues](https://github.com/gboulvin/gladys-bradford-white-connect/issues).
 
 ## Install
 

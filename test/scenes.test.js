@@ -2,92 +2,117 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { DEVICE_BLUEPRINTS } from '../src/devices/index.js';
-import { MOTION_DETECTED_TRIGGER, motionSensor } from '../src/devices/motionSensor.js';
+import { createService } from '../src/devices/index.js';
+import { HEAT_MODE_CHANGED_TRIGGER, HEATER_ERROR_TRIGGER } from '../src/devices/waterHeater.js';
 import { SCENE_ACTIONS } from '../src/scenes.js';
+import { ACTIONS } from '../src/actions.js';
 import { normalizeConfig } from '../src/config.js';
+import { fakeClientFactory, heater } from './fixtures.js';
 
 const manifest = JSON.parse(
   await readFile(new URL('../gladys-assistant-integration.json', import.meta.url), 'utf8'),
 );
-const config = normalizeConfig();
-
-const declarationOf = (list, key) => manifest[list].find((entry) => entry.key === key);
+const config = normalizeConfig({ email: 'a@b.c', password: 'pw' });
 const keysOf = (list) => (list ?? []).map((entry) => entry.key);
-const deviceIdOf = (gladys, key) =>
-  DEVICE_BLUEPRINTS.find((bp) => bp.key === key).deviceExternalId(gladys);
+const declarationOf = (list, key) => manifest[list].find((entry) => entry.key === key);
 
-// Let the async interval callback run to completion.
-const flush = () => new Promise((resolve) => setImmediate(resolve));
-
-test('the motion sensor fires one motion_detected event per detection, none on the clear', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
+async function setup() {
   const gladys = createFakeGladys();
-  const stopPush = motionSensor.startPush(gladys, config);
-  try {
-    t.mock.timers.tick(60_000);
-    await flush();
-    assert.equal(gladys.fake.sceneEvents.length, 1, 'one detection, one event');
-    assert.equal(gladys.fake.sceneEvents[0].key, MOTION_DETECTED_TRIGGER);
-    assert.equal(gladys.fake.states.at(-1).state, 1, 'the state is still published');
+  const factory = fakeClientFactory([heater()]);
+  const service = createService(gladys, { createClient: factory });
+  service.configure(config);
+  await service.refresh();
+  return {
+    gladys,
+    factory,
+    service,
+    device: gladys.externalIds('water-heater', 'AC000W001').device,
+  };
+}
 
-    t.mock.timers.tick(10_000);
-    await flush();
-    assert.equal(gladys.fake.states.at(-1).state, 0, 'the detection is cleared');
-    assert.equal(gladys.fake.sceneEvents.length, 1, 'the clear fires no event');
-  } finally {
-    stopPush();
+function assertOutputsDeclared(key, outputs) {
+  const declared = keysOf(declarationOf('scene_actions', key).outputs);
+  for (const output of Object.keys(outputs)) {
+    assert.ok(declared.includes(output), `output "${output}" is not declared`);
   }
+}
+
+test('set_heat_mode sets the mode and returns the declared outputs', async () => {
+  const { gladys, factory, service, device } = await setup();
+  const outputs = await SCENE_ACTIONS.set_heat_mode(gladys, {
+    fields: { device, mode: 'vacation' },
+    service,
+  });
+  assert.deepEqual(outputs, { mode: 'vacation' });
+  assert.deepEqual(factory.calls, [['mode', 'AC000W001', 4]]);
+  assertOutputsDeclared('set_heat_mode', outputs);
+  assert.deepEqual(gladys.fake.sceneEvents, [], 'an action never fires a scene event');
 });
 
-test('motion_detected data only carries keys the trigger declares', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
-  const gladys = createFakeGladys();
-  const stopPush = motionSensor.startPush(gladys, config);
-  try {
-    t.mock.timers.tick(60_000);
-    await flush();
-  } finally {
-    stopPush();
-  }
-  const [{ data }] = gladys.fake.sceneEvents;
-  const trigger = declarationOf('scene_triggers', MOTION_DETECTED_TRIGGER);
-  // The core keeps the `fields` keys (filters) and the `variables` keys
-  // (exposed to the scene): any other key would be silently dropped.
-  const declared = [...keysOf(trigger.fields), ...keysOf(trigger.variables)];
-  for (const [key, value] of Object.entries(data)) {
-    assert.ok(declared.includes(key), `data.${key} is not declared, the core would drop it`);
-    assert.ok(value === null || typeof value !== 'object', `data.${key} must be a primitive`);
-  }
-  // A `"source": "devices"` filter stores a device external_id.
-  assert.equal(data.device, deviceIdOf(gladys, 'motion-sensor'));
-  const targets = trigger.fields.find((field) => field.key === 'target').options;
-  assert.ok(
-    targets.some((option) => option.value === data.target),
-    `data.target "${data.target}" must be one of the filter options`,
+test('set_heat_mode fails on an unknown mode or device', async () => {
+  const { gladys, service, device } = await setup();
+  await assert.rejects(
+    SCENE_ACTIONS.set_heat_mode(gladys, { fields: { device, mode: 'nope' }, service }),
+    /Unknown heating mode/,
+  );
+  await assert.rejects(
+    SCENE_ACTIONS.set_heat_mode(gladys, { fields: { device: 'x', mode: 'hybrid' }, service }),
+    /Unknown water heater/,
   );
 });
 
-test('identify_device signals the chosen device and returns the declared outputs', async () => {
-  const gladys = createFakeGladys();
-  const outputs = await SCENE_ACTIONS.identify_device(gladys, {
-    fields: { device: deviceIdOf(gladys, 'light') },
-    config,
+test('set_target_temperature sets the setpoint and returns it', async () => {
+  const { gladys, factory, service, device } = await setup();
+  const outputs = await SCENE_ACTIONS.set_target_temperature(gladys, {
+    fields: { device, temperature: 130 },
+    service,
   });
-  assert.deepEqual(outputs, { signalled: true });
-  const declared = keysOf(declarationOf('scene_actions', 'identify_device').outputs);
-  for (const key of Object.keys(outputs)) {
-    assert.ok(declared.includes(key), `output "${key}" is not declared, the core would drop it`);
+  assert.deepEqual(outputs, { temperature: 130 });
+  assert.deepEqual(factory.calls, [['target', 'AC000W001', 130]]);
+  assertOutputsDeclared('set_target_temperature', outputs);
+});
+
+test('refresh reads the cloud and counts the heaters', async () => {
+  const { gladys, service } = await setup();
+  const outputs = await SCENE_ACTIONS.refresh(gladys, { service });
+  assert.deepEqual(outputs, { heaters: 1 });
+  assertOutputsDeclared('refresh', outputs);
+});
+
+test('the trigger data only carries keys the triggers declare', async () => {
+  const gladys = createFakeGladys();
+  const heaters = [heater()];
+  const service = createService(gladys, { createClient: fakeClientFactory(heaters) });
+  service.configure(config);
+  await service.refresh();
+  heaters[0] = heater({ heatMode: 2, error: true });
+  await service.refresh();
+  const keys = new Set(gladys.fake.sceneEvents.map((event) => event.key));
+  assert.deepEqual(keys, new Set([HEAT_MODE_CHANGED_TRIGGER, HEATER_ERROR_TRIGGER]));
+  for (const { key, data } of gladys.fake.sceneEvents) {
+    const trigger = declarationOf('scene_triggers', key);
+    const declared = [...keysOf(trigger.fields), ...keysOf(trigger.variables)];
+    for (const [name, value] of Object.entries(data)) {
+      assert.ok(declared.includes(name), `${key}: data.${name} is not declared`);
+      assert.ok(value === null || typeof value !== 'object');
+    }
+    for (const field of trigger.fields.filter((f) => f.options)) {
+      assert.ok(
+        field.options.some((o) => o.value === data[field.key]),
+        `${key}.${field.key}`,
+      );
+    }
   }
 });
 
-test('identify_device reports a device that cannot signal itself through its output', async () => {
-  // Not a failure: a scene action is never a condition, the scene author
-  // gates the following actions on the output instead.
-  const gladys = createFakeGladys();
-  const outputs = await SCENE_ACTIONS.identify_device(gladys, {
-    fields: { device: deviceIdOf(gladys, 'weather-station') },
-    config,
+test('test_connection reports the heaters found, or the missing credentials', async () => {
+  const { gladys, service } = await setup();
+  const ok = await ACTIONS.test_connection(gladys, { service, config });
+  assert.match(ok.en, /1 water heater/);
+  const empty = createService(gladys, { createClient: fakeClientFactory([]) });
+  const missing = await ACTIONS.test_connection(gladys, {
+    service: empty,
+    config: normalizeConfig(),
   });
-  assert.deepEqual(outputs, { signalled: false });
+  assert.match(missing.en, /Enter the e-mail/);
 });
