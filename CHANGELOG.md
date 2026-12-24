@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-24
+
 ### Fixed
 
 - An error of Gladys right after the connection (restart, too many requests)
@@ -40,6 +42,7 @@ the notes of the version's GitHub Release.
 
 - The demo devices, the Open-Meteo example and their manifest entries, tests and documentation from the template.
 
-[Unreleased]: https://github.com/gboulvin/gladys-bradford-white-connect/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/gboulvin/gladys-bradford-white-connect/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/gboulvin/gladys-bradford-white-connect/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/gboulvin/gladys-bradford-white-connect/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/gboulvin/gladys-bradford-white-connect/releases/tag/v1.1.0
